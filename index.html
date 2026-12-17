@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест: Чыңгыз Айтматовдун повесттери</title>
+    <!-- Заманбап жана адаптивдүү дизайн үчүн Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Кириллицаны колдогон кооз шрифттер -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <style>
+        /* Негизги стилдер жана шрифттер */
+        body {
+            font-family: 'Montserrat', sans-serif;
+            margin: 0;
+            overflow-x: hidden;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+        }
+        .font-serif-custom {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Тематикалык анимациялар үчүн фондук холст */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Карточкалар үчүн айнек эффектиси (Glassmorphism) */
+        .glass-card {
+            background: rgba(30, 41, 59, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Элементтердин чыгуу анимациясы */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-fade-in-up {
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+
+        /* Туура жооп үчүн жарык анимациясы */
+        @keyframes pulseGreen {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+            50% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+        }
+        .correct-anim {
+            background: linear-gradient(90deg, #16a34a, #22c55e) !important;
+            border-color: #4ade80 !important;
+            color: white !important;
+            animation: pulseGreen 0.8s ease;
+        }
+
+        /* Туура эмес жооп үчүн силкинүү анимациясы */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .wrong-anim {
+            background: linear-gradient(90deg, #dc2626, #ef4444) !important;
+            border-color: #f87171 !important;
+            color: white !important;
+            animation: shake 0.4s ease;
+        }
+
+        /* Баскычтардын эффектиси */
+        .btn-glow {
+            transition: all 0.25s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-glow:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(245, 158, 11, 0.4);
+        }
+        .btn-glow:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        /* Жеңил калкуу анимациясы */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: float 4s ease-in-out infinite;
+        }
+
+        /* Прогресс тилкеси */
+        .progress-fill {
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4 sm:p-6 relative">
+
+    <!-- Интерактивдүү фон: талаа, Ала-Тоо, учкан турналар жана Ысык-Көлдүн толкундары -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Негизги контейнер -->
+    <main class="relative z-10 w-full max-w-2xl mx-auto">
+
+        <!-- БАШКЫ ЭКРАН -->
+        <section id="start-screen" class="glass-card rounded-3xl p-6 sm:p-10 text-center animate-fade-in-up">
+            <!-- Тематикалык SVG сүрөт: Ала-Тоо, көл жана турналар -->
+            <div class="w-24 h-24 mx-auto mb-6 animate-float flex items-center justify-center rounded-full bg-amber-500/20 border border-amber-400/40">
+                <svg viewBox="0 0 100 100" class="w-16 h-16 text-amber-400" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="50" cy="30" r="10" fill="currentColor" fill-opacity="0.3"/>
+                    <path d="M10 75 L35 38 L55 62 L72 42 L90 75 Z" stroke-linejoin="round" fill="currentColor" fill-opacity="0.15"/>
+                    <path d="M15 83 Q30 78 45 83 T75 83 T90 83" stroke-linecap="round"/>
+                    <path d="M22 26 Q26 22 30 26 Q34 22 38 26" stroke-linecap="round"/>
+                    <path d="M62 20 Q65 17 68 20 Q71 17 74 20" stroke-linecap="round"/>
+                </svg>
+            </div>
+
+            <p class="text-amber-400 text-xs sm:text-sm uppercase tracking-widest font-semibold mb-2">Адабий викторина</p>
+            <h1 class="font-serif-custom text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-4 leading-tight">
+                Чыңгыз Айтматовдун<br>повесттери дүйнөсү
+            </h1>
+            <p class="text-slate-300 text-sm sm:text-base mb-8 max-w-md mx-auto leading-relaxed">
+                Улуу жазуучунун «Жамийла», «Ак кеме», «Биринчи мугалим», «Эрте жаздагы турналар» сыяктуу чыгармалары боюнча билимиңизди сынап көрүңүз. Ар бир киргенде 20 суроо жаңыдан аралаштырылып берилет!
+            </p>
+
+            <button onclick="startQuiz()" class="btn-glow w-full sm:w-auto px-10 py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 text-white font-bold text-lg shadow-lg border border-amber-300/30 cursor-pointer">
+                Тестти баштоо
+            </button>
+        </section>
+
+        <!-- ОЮН ЭКРАНЫ (ТЕСТ) -->
+        <section id="quiz-screen" class="hidden glass-card rounded-3xl p-5 sm:p-8 animate-fade-in-up">
+            <!-- Жогорку панель: прогресс жана упай -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div class="flex items-center gap-2">
+                    <span class="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-300 text-xs sm:text-sm font-semibold">
+                        Суроо <span id="current-q-num">1</span> / 20
+                    </span>
+                    <span id="theme-badge" class="px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/30 text-sky-300 text-xs hidden sm:inline-block">
+                        Тема: Талаа
+                    </span>
+                </div>
+                <div class="text-slate-200 text-sm font-semibold flex items-center gap-1">
+                    <svg class="w-4 h-4 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                    Упай: <span id="score-display" class="text-amber-400">0</span>
+                </div>
+            </div>
+
+            <!-- Прогресс тилкеси -->
+            <div class="w-full h-2 bg-slate-700/80 rounded-full overflow-hidden mb-6">
+                <div id="progress-bar" class="progress-fill h-full bg-gradient-to-r from-amber-400 to-orange-500 rounded-full" style="width: 5%"></div>
+            </div>
+
+            <!-- Суроонун тексти -->
+            <div class="mb-6">
+                <h2 id="question-text" class="font-serif-custom text-xl sm:text-2xl font-semibold text-white leading-snug">
+                    Суроо жүктөлүүдө...
+                </h2>
+            </div>
+
+            <!-- Жооп варианттары -->
+            <div id="options-container" class="grid grid-cols-1 gap-3 mb-6">
+                <!-- Баскычтар JS аркылуу түзүлөт -->
+            </div>
+
+            <!-- Жооптогу түшүндүрмө -->
+            <div id="explanation-box" class="hidden rounded-2xl p-4 bg-slate-800/80 border border-slate-600/60 mb-6 animate-fade-in-up">
+                <p id="explanation-text" class="text-slate-200 text-sm sm:text-base leading-relaxed"></p>
+            </div>
+
+            <!-- Кийинки суроо баскычы -->
+            <div class="flex justify-end">
+                <button id="next-btn" onclick="nextQuestion()" class="hidden btn-glow w-full sm:w-auto px-8 py-3 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 text-white font-semibold shadow-md border border-sky-300/30 cursor-pointer">
+                    Кийинки суроо →
+                </button>
+            </div>
+        </section>
+
+        <!-- ЖЫЙЫНТЫК ЭКРАНЫ -->
+        <section id="result-screen" class="hidden glass-card rounded-3xl p-6 sm:p-10 text-center animate-fade-in-up">
+            <div class="w-24 h-24 mx-auto mb-5 rounded-full bg-amber-500/20 border-2 border-amber-400/50 flex items-center justify-center animate-float">
+                <span id="result-emoji" class="text-5xl">🏆</span>
+            </div>
+            <h2 class="font-serif-custom text-3xl sm:text-4xl font-bold text-white mb-2">Тесттин жыйынтыгы</h2>
+            <p class="text-amber-400 text-lg font-semibold mb-4">Сиздин натыйжа: 20дан <span id="final-score">0</span></p>
+            <p id="result-message" class="text-slate-300 text-sm sm:text-base mb-8 max-w-md mx-auto leading-relaxed"></p>
+
+            <button onclick="restartQuiz()" class="btn-glow w-full sm:w-auto px-10 py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 text-white font-bold text-lg shadow-lg border border-amber-300/30 cursor-pointer">
+                Жаңы суроолор менен кайра өтүү
+            </button>
+        </section>
+
+    </main>
+
+    <!-- Төмөнкү кол тамга -->
+    <footer class="relative z-10 mt-6 text-slate-400 text-xs text-center">
+        Улуу жазуучу Чыңгыз Төрөкулович Айтматовдун элесине арналат
+    </footer>
+
+    <script>
+        /**
+         * СУРООЛОР БАЗАСЫ (30 суроо).
+         * Ар бир киргенде же кайра баштаганда кокус (рандом) түрдө 20 суроо тандалат
+         * жана ар бир суроонун жооп варианттары да аралаштырылат.
+         */
+        const allQuestions = [
+            {
+                q: "Кайсы повестте кичинекей бала балыкка айланып, ак кемеге сүзүп жетүүнү кыялданат?",
+                options: ["Эрте жаздагы турналар", "Ак кеме", "Деңиз бойлой жорткон Ала-Дөбөт", "Жамийла"],
+                correct: 1,
+                theme: "lake",
+                themeLabel: "Ысык-Көл жана Ак кеме",
+                info: "«Ак кеме» (1970) повестинде Момун чалдын небереси Бугу-Эне жөнүндөгү жомокко ишенип, атасын ак кемеден көрүүнү эңсейт."
+            },
+            {
+                q: "«Биринчи мугалим» повестинде 1924-жылы айылга мектеп ачууга келген башкы каарман ким?",
+                options: ["Толгонай", "Дүйшөн", "Данияр", "Ильяс"],
+                correct: 1,
+                theme: "poplar",
+                themeLabel: "Дүйшөндүн кош тереги",
+                info: "Дүйшөн өзү араң кат тааныганына карабастан, тоолуу айылда биринчи мектеп ачып, балдарга билим жолун ачып берген."
+            },
+            {
+                q: "«Саманчынын жолу» повестинде согуштан күйөөсүн жана үч уулун жоготкон эненин ысымы ким?",
+                options: ["Жамийла", "Алиман", "Толгонай", "Сейде"],
+                correct: 2,
+                theme: "cranes",
+                themeLabel: "Саманчынын жолу",
+                info: "Толгонай Жер-Эне менен сырдашып, өмүрүн, эмгегин жана согуштагы оор жоготууларын эскерет."
+            },
+            {
+                q: "«Жамийла» повестинде Даниярдын кайсы өнөрү Жамийланын жүрөгүн багындырган?",
+                options: ["Кооз сүрөт тартчу", "Муңдуу, керемет ырдачу", "Мыкты чабандес болгон", "Ыр жазчу"],
+                correct: 1,
+                theme: "steppe",
+                themeLabel: "Талаа жана Даниярдын ыры",
+                info: "«Жамийла» (1958) повести дүйнөлүк классикага айланган. Луи Арагон аны «сүйүү жөнүндөгү эң сонун баян» деп атаган."
+            },
+            {
+                q: "«Деңиз бойлой жорткон Ала-Дөбөт» повестиндеги каармандар эмне кесип кылышкан?",
+                options: ["Мал багуу", "Дыйканчылык", "Деңиз жаныбарларына аңчылык", "Соодагерчилик"],
+                correct: 2,
+                theme: "sea",
+                themeLabel: "Охот деңизи",
+                info: "Повестте нивх эли жөнүндө баяндалат: туманда адашып калган кайыктагы үч чоң киши кичинекей Кирискти сактап калуу үчүн өз өмүрлөрүн беришет."
+            },
+            {
+                q: "«Гүлсарат» повестиндеги Танабайдын атактуу жоргосунун аты ким?",
+                options: ["Каранар", "Гүлсары", "Акбара", "Ташчайнар"],
+                correct: 1,
+                theme: "steppe",
+                themeLabel: "Жоргонун жүрүшү",
+                info: "Гүлсары — атактуу жорго, анын тагдыры чабан Танабайдын өмүрү менен тыгыз байланышта."
+            },
+            {
+                q: "«Ак кеме» повестинде бугу уруусунун түпкү энеси катары кайсы мифологиялык жаныбар эсептелген?",
+                options: ["Ак карышкыр", "Мүйүздүү Бугу-Эне", "Алтын бүркүт", "Ак илбирс"],
+                correct: 1,
+                theme: "lake",
+                themeLabel: "Бугу-Эне жомогу",
+                info: "Уламыш боюнча, дал ушул Мүйүздүү Бугу-Эне эки жетим баланы сактап калып, Ысык-Көлдүн жээгине алып келген."
+            },
+            {
+                q: "Кайсы повестте согуш маалында Султанмурат баштаган мектеп окуучулары Аксайга кош айдоого барышат?",
+                options: ["Бетме-бет", "Эрте жаздагы турналар", "Биринчи мугалим", "Жамийла"],
+                correct: 1,
+                theme: "cranes",
+                themeLabel: "Эрте жаздагы турналар",
+                info: "«Эрте жаздагы турналар» (1975) — эрте жетилген өспүрүмдөрдүн эрдиги жана таза сүйүүсү тууралуу чыгарма."
+            },
+            {
+                q: "Айдоочу Ильяс менен Аселдин сүйүүсүн баяндаган повесть кандай аталат?",
+                options: ["Кызыл жоолук жалжалым", "Ак кеме", "Ала-Дөбөт", "Кызыл алма"],
+                correct: 0,
+                theme: "poplar",
+                themeLabel: "Кызыл жоолук жалжалым",
+                info: "Бул лирикалык повесть сүйүү, текеберчилик, катачылык жана жакындарга болгон жоопкерчилик тууралуу."
+            },
+            {
+                q: "«Жамийла» повестинде окуя кимдин атынан баяндалат?",
+                options: ["Жамийланын", "Даниярдын", "Жаш сүрөтчү Сейиттин", "Энесинин"],
+                correct: 2,
+                theme: "steppe",
+                themeLabel: "Сейиттин эскерүүсү",
+                info: "Жамийланын кайниси Сейит алардын сүйүүсүнө күбө болуп, кийин ошол окуядан эргүү алып сүрөтчү болуп чыгат."
+            },
+            {
+                q: "«Эрте жаздагы турналарда» турналардын эрте келиши эмнени билдирген?",
+                options: ["Кургакчылыкты", "Жакшылыктын, мол түшүмдүн белгисин", "Согуштун башталышын", "Катуу суукту"],
+                correct: 1,
+                theme: "cranes",
+                themeLabel: "Турналардын учушу",
+                info: "Элдик ишеним боюнча, турналар эрте келсе — жай жылуу, жыл түшүмдүү болот."
+            },
+            {
+                q: "«Биринчи мугалим» повестинде Дүйшөн менен Алтынай мектептин жанына кандай дарак тигишкен?",
+                options: ["Эки эмен", "Эки кайың", "Эки терек", "Эки тал"],
+                correct: 2,
+                theme: "poplar",
+                themeLabel: "Мектеп жанындагы теректер",
+                info: "Ал кош терек билимге умтулуунун, келечекке болгон үмүттүн жана биринчи мугалимге болгон ыраазычылыктын символу болуп калган."
+            },
+            {
+                q: "«Ак кеме» повестиндеги баланын таш боор жездесинин аты ким?",
+                options: ["Орозкул", "Сейдахмат", "Бектай", "Көктурпак"],
+                correct: 0,
+                theme: "lake",
+                themeLabel: "Ысык-Көл жээги",
+                info: "Орозкул — жаратылышка жана адамдарга карата ырайымсыздыктын, жан дүйнөсү жардылыктын образы."
+            },
+            {
+                q: "Качкын Ысмайыл жана анын аялы Сейде тууралуу Ч. Айтматовдун повести кандай аталат?",
+                options: ["Бетме-бет", "Кызыл алма", "Уул менен жолугушуу", "Чыңгыз хандын ак булуту"],
+                correct: 0,
+                theme: "steppe",
+                themeLabel: "Абийир сыноосу",
+                info: "«Бетме-бет» (1957) повести жаш жазуучуга алгачкы чоң атак-даңк алып келген."
+            },
+            {
+                q: "«Деңиз бойлой жорткон Ала-Дөбөт» повестиндеги уламыш боюнча, деңизден кургактыкты кайсы куш жараткан?",
+                options: ["Ак чардак", "Лувр өрдөгү", "Ак куу", "Бүркүт"],
+                correct: 1,
+                theme: "sea",
+                themeLabel: "Лувр өрдөгү тууралуу миф",
+                info: "Орган карыя Кирискке дүйнөнүн жаралышы тууралуу байыркы мифти — төш жүнүн жулуп уя салган Лувр өрдөгүн айтып берет."
+            },
+            {
+                q: "Дүйшөндүн окуучусу Алтынай чоңойгондо ким болуп чыкты?",
+                options: ["Белгилүү ырчы", "Академик", "Жазуучу", "Сүрөтчү"],
+                correct: 1,
+                theme: "poplar",
+                themeLabel: "Алтынайдын жолу",
+                info: "Дүйшөндүн камкордугунун аркасында жетим кыз Алтынай билим алып, көрүнүктүү окумуштуу — академик Сулайманова болот."
+            },
+            {
+                q: "«Ак кеме» повестинде айылдаштары Момун чалга жумшактыгы жана элпектиги үчүн кандай лакап ат коюшкан?",
+                options: ["Жоош Момун", "Элпек Момун", "Кары Момун", "Акылдуу Момун"],
+                correct: 1,
+                theme: "lake",
+                themeLabel: "Момун чал",
+                info: "Баарына жардам берүүгө шашып турган ак көңүл чалды эл «Элпек Момун» деп аташкан."
+            },
+            {
+                q: "Кайсы повестте каарманды коштоп жүргөн «Ак булуттун» образы маанилүү роль ойнойт?",
+                options: ["Чыңгыз хандын ак булуту", "Саманчынын жолу", "Жамийла", "Биринчи мугалим"],
+                correct: 0,
+                theme: "steppe",
+                themeLabel: "Ак булут",
+                info: "«Чыңгыз хандын ак булуту» бийлик, эркиндик жана адамдын абийири тууралуу философиялык суроолорду көтөрөт."
+            },
+            {
+                q: "«Эрте жаздагы турналар» повестинин аягында Султанмурат менен досторуна кандай коркунуч туулат?",
+                options: ["Өрт чыгат", "Ат уурулар кол салат", "Жер титирейт", "Сел жүрөт"],
+                correct: 1,
+                theme: "cranes",
+                themeLabel: "Аксай десанты",
+                info: "Султанмурат колхоздун аттарын уурулардан коргоп, акырында карышкыр менен жалгыз беттешип калат."
+            },
+            {
+                q: "«Кызыл жоолук жалжалым» повестиндеги окуялар кайсы ашууда/тоолордо өтөт?",
+                options: ["Чүй өрөөнүндө", "Нарын дарыясында", "Тянь-Шань ашуусунда", "Сырдарыяда"],
+                correct: 2,
+                theme: "poplar",
+                themeLabel: "Тянь-Шань жолдору",
+                info: "Ильяс Тянь-Шандын кооптуу тоо ашуулары аркылуу жүк ташып иштейт."
+            },
+            {
+                q: "«Саманчынын жолу» повестинде Толгонайдын эң кичүү уулунун аты ким?",
+                options: ["Касым", "Майсалбек", "Жайнак", "Жанболот"],
+                correct: 2,
+                theme: "cranes",
+                themeLabel: "Толгонайдын уулдары",
+                info: "Касым — улуусу, Майсалбек — ортончусу (мугалим болууну эңсеген), ал эми Жайнак — эң кичүү уулу."
+            },
+            {
+                q: "«Ак кеме» повестиндеги баланын эң сүйүктүү эки жомогу бар: бири — Бугу-Эне жөнүндө, экинчиси — ...",
+                options: ["Ак кемедеги атасы жөнүндө", "Жылкычы бала жөнүндө", "Алтын балык жөнүндө", "Асмандагы жылдыздар жөнүндө"],
+                correct: 0,
+                theme: "lake",
+                themeLabel: "Баланын жомогу",
+                info: "Бала өзү ойлоп тапкан «атасы матрос болуп иштеген Ак кеме» тууралуу жомогуна чын жүрөгүнөн ишенген."
+            },
+            {
+                q: "«Гүлсарат» повестинде Танабай жаш кезинде кайсы кызды сүйгөн?",
+                options: ["Жамийла", "Бүбүжан", "Сейде", "Алтынай"],
+                correct: 1,
+                theme: "steppe",
+                themeLabel: "Танабайдын тагдыры",
+                info: "Бүбүжан Танабайдын өмүрүндөгү жаркын, бирок кыйын тагдырлуу сүйүүсү болгон."
+            },
+            {
+                q: "«Деңиз бойлой жорткон Ала-Дөбөт» повестинде кайыкта калган төртүнчү киши — кичинекей баланын аты ким?",
+                options: ["Кириск", "Мылгун", "Эмрайин", "Орган"],
+                correct: 0,
+                theme: "sea",
+                themeLabel: "Кирисктин чоңоюшу",
+                info: "Кириск — чоң атасы Орган, атасы Эмрайин жана агасы Мылгун менен алгачкы жолу деңизге аңчылыкка чыккан бала."
+            },
+            {
+                q: "«Кызыл жоолук жалжалым» повестинде Аселден кийин Ильясты сүйгөн диспетчер кыздын аты ким?",
+                options: ["Кадича", "Сейде", "Алиман", "Алтынай"],
+                correct: 0,
+                theme: "poplar",
+                themeLabel: "Өкүнүч жана тагдыр",
+                info: "Кадича Ильяска жардам берип, аны катуу сүйгөн, бирок Ильяс Аселди эч качан унута алган эмес."
+            },
+            {
+                q: "«Саманчынын жолу» повестиндеги Толгонайдын небереси, Алимандын уулунун аты ким?",
+                options: ["Жанболот", "Султанмурат", "Ажымурат", "Эркинбек"],
+                correct: 0,
+                theme: "cranes",
+                themeLabel: "Жаңы өмүр",
+                info: "Алиман каза болгондон кийин Толгонай кичинекей Жанболотту өз уулундай багып өстүрөт."
+            },
+            {
+                q: "«Жамийла» повестинде Данияр майдандан кайтып келгенде кайсы жеринен жаракат алган?",
+                options: ["Колунан", "Бутунан", "Башынан", "Көзүнөн"],
+                correct: 1,
+                theme: "steppe",
+                themeLabel: "Даниярдын мүнөзү",
+                info: "Согушта бутунан жаракат алгандыктан, Данияр аксап басат, бирок ошого карабастан оор каптарды көтөрүп иштейт."
+            },
+            {
+                q: "«Эрте жаздагы турналар» повестинде Султанмурат жактырган кыздын аты ким?",
+                options: ["Мырзагүл", "Алтынай", "Асел", "Жамийла"],
+                correct: 0,
+                theme: "cranes",
+                themeLabel: "Таза сүйүү",
+                info: "Султанмураттын Мырзагүлгө болгон тунук сүйүүсү анын согуш маалындагы оор күндөрүнө дем берип турат."
+            }
+        ];
+
+        // Оюндун абалы
+        let quizData = [];
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        // Фондук анимация үчүн өзгөрмөлөр
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let currentTheme = 'steppe';
+        let particles = [];
+        let time = 0;
+
+        /**
+         * Массивди кокус (рандом) түрдө аралаштыруу (Fisher-Yates алгоритми)
+         */
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        /**
+         * Холсттун өлчөмүн экранга ылайыкташтыруу
+         */
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initParticles();
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        /**
+         * Темага жараша бөлүкчөлөрдү даярдоо
+         */
+        function initParticles() {
+            particles = [];
+            const count = currentTheme === 'cranes' ? 14 : 35;
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() * 0.8 + 0.4) * (currentTheme === 'cranes' ? 1.5 : 1),
+                    vy: (Math.random() - 0.5) * 0.6,
+                    size: Math.random() * 4 + 2,
+                    phase: Math.random() * Math.PI * 2,
+                    alpha: Math.random() * 0.5 + 0.25
+                });
+            }
+        }
+
+        /**
+         * Учкан турнанын сөлөкөтүн тартуу
+         */
+        function drawCrane(x, y, size, flap) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            const wingY = Math.sin(flap) * size * 1.4;
+            ctx.moveTo(-size * 2, wingY);
+            ctx.quadraticCurveTo(-size * 0.7, -size * 0.5, 0, 0);
+            ctx.quadraticCurveTo(size * 0.7, -size * 0.5, size * 2, wingY);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        /**
+         * Фондук анимациянын негизги цикли
+         */
+        function animateBackground() {
+            time += 0.02;
+            const w = canvas.width;
+            const h = canvas.height;
+
+            // Повесттин темасына жараша асмандын түсү
+            let grad = ctx.createLinearGradient(0, 0, 0, h);
+            if (currentTheme === 'lake') {
+                grad.addColorStop(0, '#0f2027');
+                grad.addColorStop(0.55, '#203a43');
+                grad.addColorStop(1, '#2c5364');
+            } else if (currentTheme === 'cranes') {
+                grad.addColorStop(0, '#1e1b4b');
+                grad.addColorStop(0.6, '#312e81');
+                grad.addColorStop(1, '#4c1d95');
+            } else if (currentTheme === 'sea') {
+                grad.addColorStop(0, '#1f2937');
+                grad.addColorStop(0.6, '#374151');
+                grad.addColorStop(1, '#111827');
+            } else if (currentTheme === 'poplar') {
+                grad.addColorStop(0, '#1e293b');
+                grad.addColorStop(0.6, '#0f766e');
+                grad.addColorStop(1, '#134e4a');
+            } else {
+                grad.addColorStop(0, '#1e1b4b');
+                grad.addColorStop(0.5, '#4338ca');
+                grad.addColorStop(1, '#7c2d12');
+            }
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, w, h);
+
+            // Ала-Тоо тоолорунун сөлөкөтү
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
+            ctx.beginPath();
+            ctx.moveTo(0, h);
+            ctx.lineTo(0, h * 0.78);
+            ctx.lineTo(w * 0.18, h * 0.62);
+            ctx.lineTo(w * 0.35, h * 0.74);
+            ctx.lineTo(w * 0.55, h * 0.55);
+            ctx.lineTo(w * 0.78, h * 0.72);
+            ctx.lineTo(w * 0.92, h * 0.64);
+            ctx.lineTo(w, h * 0.76);
+            ctx.lineTo(w, h);
+            ctx.closePath();
+            ctx.fill();
+
+            // Ысык-Көл же деңиз толкундары
+            if (currentTheme === 'lake' || currentTheme === 'sea') {
+                ctx.strokeStyle = 'rgba(125, 211, 252, 0.25)';
+                ctx.lineWidth = 2;
+                for (let row = 0; row < 4; row++) {
+                    ctx.beginPath();
+                    const yBase = h * 0.8 + row * 28;
+                    for (let x = 0; x <= w; x += 25) {
+                        const y = yBase + Math.sin(x * 0.015 + time * (1.2 + row * 0.3) + row) * 8;
+                        if (x === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.stroke();
+                }
+            }
+
+            // Бөлүкчөлөрдү тартуу (турналар, теректин жалбырактары, талаа учкундары)
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy + Math.sin(time + p.phase) * 0.3;
+
+                if (p.x > w + 30) {
+                    p.x = -30;
+                    p.y = Math.random() * h * 0.8;
+                }
+                if (p.y > h + 20) p.y = -20;
+                if (p.y < -20) p.y = h + 20;
+
+                if (currentTheme === 'cranes') {
+                    drawCrane(p.x, p.y, p.size + 4, time * 3 + p.phase);
+                } else if (currentTheme === 'poplar') {
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(time + p.phase);
+                    ctx.fillStyle = `rgba(251, 191, 36, ${p.alpha})`;
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, p.size * 1.4, p.size * 0.7, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                } else {
+                    ctx.fillStyle = `rgba(255, 255, 255, ${p.alpha})`;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size * 0.6, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+
+            requestAnimationFrame(animateBackground);
+        }
+
+        /**
+         * Викторинаны баштоо (ар жолу 20 жаңы аралаштырылган суроо даярдалат)
+         */
+        function startQuiz() {
+            // Бардык суроолорду аралаштырып, алгачкы 20 суроону алабыз
+            const shuffledQuestions = shuffleArray(allQuestions).slice(0, 20);
+            quizData = shuffledQuestions.map(item => {
+                const correctText = item.options[item.correct];
+                const shuffledOptions = shuffleArray(item.options);
+                return {
+                    ...item,
+                    options: shuffledOptions,
+                    correct: shuffledOptions.indexOf(correctText)
+                };
+            });
+
+            currentQuestion = 0;
+            score = 0;
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        /**
+         * Учурдагы суроону экранга чыгаруу
+         */
+        function loadQuestion() {
+            answered = false;
+            const data = quizData[currentQuestion];
+
+            currentTheme = data.theme;
+            initParticles();
+
+            document.getElementById('current-q-num').textContent = currentQuestion + 1;
+            document.getElementById('score-display').textContent = score;
+            document.getElementById('theme-badge').textContent = data.themeLabel;
+            document.getElementById('question-text').textContent = data.q;
+
+            const progress = ((currentQuestion + 1) / quizData.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+
+            document.getElementById('explanation-box').classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            data.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "btn-glow w-full text-left p-4 rounded-xl bg-slate-800/70 border border-slate-600/80 text-slate-100 hover:bg-slate-700/80 hover:border-amber-400/60 font-medium text-sm sm:text-base transition-all cursor-pointer flex items-center gap-3";
+                const letters = ['А', 'Б', 'В', 'Г'];
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-lg bg-slate-700/90 border border-slate-500/50 flex items-center justify-center text-amber-300 font-bold text-sm shrink-0">${letters[idx]}</span>
+                    <span>${opt}</span>
+                `;
+                btn.onclick = () => selectOption(idx, btn);
+                container.appendChild(btn);
+            });
+        }
+
+        /**
+         * Колдонуучунун жообун текшерүү
+         */
+        function selectOption(selectedIdx, clickedBtn) {
+            if (answered) return;
+            answered = true;
+
+            const data = quizData[currentQuestion];
+            const buttons = document.querySelectorAll('#options-container button');
+
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (selectedIdx === data.correct) {
+                score++;
+                clickedBtn.classList.add('correct-anim');
+                document.getElementById('score-display').textContent = score;
+            } else {
+                clickedBtn.classList.add('wrong-anim');
+                buttons[data.correct].classList.add('correct-anim');
+            }
+
+            const expBox = document.getElementById('explanation-box');
+            document.getElementById('explanation-text').textContent = data.info;
+            expBox.classList.remove('hidden');
+
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.textContent = currentQuestion === quizData.length - 1 ? "Жыйынтыкты көрүү →" : "Кийинки суроо →";
+            nextBtn.classList.remove('hidden');
+        }
+
+        /**
+         * Кийинки суроого же жыйынтыкка өтүү
+         */
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        /**
+         * Жыйынтык экранын көрсөтүү
+         */
+        function showResults() {
+            currentTheme = 'cranes';
+            initParticles();
+
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('final-score').textContent = score;
+
+            const emoji = document.getElementById('result-emoji');
+            const msg = document.getElementById('result-message');
+
+            if (score >= 18) {
+                emoji.textContent = "👑";
+                msg.textContent = "Эң сонун натыйжа! Сиз Чыңгыз Айтматовдун чыгармачылыгын мыкты билет экенсиз.";
+            } else if (score >= 13) {
+                emoji.textContent = "🌟";
+                msg.textContent = "Жакшы натыйжа! Улуу жазуучунун повесттерин жана каармандарын жакшы өздөштүрүпсүз.";
+            } else if (score >= 8) {
+                emoji.textContent = "📖";
+                msg.textContent = "Жаман эмес! Бирок айрым чыгармаларды кайра окуп чыгууга сонун себеп бар.";
+            } else {
+                emoji.textContent = "🕊️";
+                msg.textContent = "Баары али алдыда! «Жамийла» же «Ак кеме» повесттерин окуп көрүңүз — алар сизге сөзсүз жагат.";
+            }
+        }
+
+        /**
+         * Тестти кайра баштоо
+         */
+        function restartQuiz() {
+            startQuiz();
+        }
+
+        // Бет жүктөлгөндө фондук анимацияны иштетүү
+        window.onload = function() {
+            resizeCanvas();
+            animateBackground();
+        };
+    </script>
+</body>
+</html>
